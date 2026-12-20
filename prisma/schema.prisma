@@ -1,0 +1,36 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model Space {
+  id           Int           @id @default(autoincrement())
+  name         String        @db.VarChar(100)
+  leaderboards Leaderboard[]
+}
+
+model Leaderboard {
+  id      Int    @id @default(autoincrement())
+  title   String @db.VarChar(100)
+  spaceId Int
+  space   Space  @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+  teams   Team[]
+}
+
+model Team {
+  id            Int         @id @default(autoincrement())
+  name          String      @db.VarChar(100)
+  points        Int         @default(0)
+  leaderboardId Int
+  leaderboard   Leaderboard @relation(fields: [leaderboardId], references: [id], onDelete: Cascade)
+}

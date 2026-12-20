@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <title>Leaderboard Maker</title>
+        <link rel="stylesheet" href="../src/style.css">
+        <script type="module" src="../src/static/main.js"></script>
+    </head>
+    <body>
+        <div class="main">
+            <div id="title"><h1>Leaderboard Maker</h1></div>
+            <div id="subtitle"><h2>Keep Competing We Handle the Rest</h2></div>
+            <div class="footer"> build by Patrick Lourens Samuel Seroh</div>
+        </div>
+        <div id="spaceBar">
+            <div class="dd" id="spaceDropdown">
+                <button id="ddToggle" class="dd-toggle">Select Space ▾</button>
+                <div id="ddMenu" class="dd-menu dd-hidden">
+                    <ul id="spaceList"></ul>
+                    <div class="dd-add">
+                        <input type="text" id="inputSpaceName" placeholder="New space name">
+                        <button id="addSpace" class="dd-btn">Add</button>
+                    </div>
+                    <div id="spaceMessage"></div>
+                </div>
+            </div>
+            <div class="dd" id="lbDropdown">
+                <button id="lbToggle" class="dd-toggle" disabled>Select Leaderboard ▾</button>
+                <div id="lbMenu" class="dd-menu dd-hidden">
+                    <ul id="lbList"></ul>
+                    <div class="dd-add">
+                        <input type="text" id="inputLbTitle" placeholder="New leaderboard title">
+                        <button id="addLb" class="dd-btn">Add</button>
+                    </div>
+                    <div id="lbMessage"></div>
+                </div>
+            </div>
+        </div>
+        <div id="navBar">
+            <button id="addRow" class="btn">Add Row</button>
+            <button id="reset" class="btn">Reset</button>
+            <button id="saveTeams" class="btn">Save</button>
+            <input type="text" autofocus id="inputLeaderboardTitle" placeholder="Title" class="input">
+            <button id="addTitle" class="btn">Add Leaderboard Title</button>
+            <div id="saveStatus"></div>
+        </div>
+        <div class="headContent">
+            <input type="text" autofocus id="inputSearchBar" placeholder="Search" class="input">
+            <button id="searchTeam" class="btn">Search</button>
+        </div>
+        <div id="searchSummary"></div>
+        <div id="content">
+            <div id="leaderboardTitle"></div>
+            <table id="table">
+                <thead id="tableHead"><tr><th>Rank</th><th contenteditable="true">Team Name</th><th contenteditable="true">Total</th><th>Action</th></tr></thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+            <div id="legend">
+                <span class="legend-item"><span class="swatch gold"></span> 1st place</span>
+                <span class="legend-item"><span class="swatch silver"></span> 2nd place</span>
+                <span class="legend-item"><span class="swatch bronze"></span> 3rd place</span>
+            </div>
+            <div id="status"></div>
+        </div>
+        <div id="summary">
+            <p id="avgValue"></p>
+            <button id="avgBtn" class="btn">Calculate Average</button>
+        </div>
+    </body>
+</html>

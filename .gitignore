@@ -1,0 +1,5 @@
+.env
+node_mode
+node_modules
+
+/generated/prisma
