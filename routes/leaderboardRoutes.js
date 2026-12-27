@@ -1,3 +1,4 @@
+import { authenticate } from "../middleware/authMiddleware.js";
 import { Router } from "express";
 import {
   getLeaderboardById,
@@ -7,6 +8,7 @@ import {
 import { createTeam, saveTeams } from "../controllers/teamController.js";
 
 const router = Router();
+router.use(authenticate);
 
 router.get("/:id", getLeaderboardById);
 router.put("/:id", updateLeaderboard);

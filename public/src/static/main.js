@@ -18,7 +18,7 @@ import { addRow, resetRows, renderTeams, getTeamsFromTable } from "./leaderboard
 import { setData, avg } from "./data.js";
 import { saveTeams } from "./api.js";
 import { selectedLeaderboardId } from "./leaderboards.js";
-import "./spaces.js";
+import "./auth.js";
 
 let addRowTimer = null;
 avgBtn.disabled = true;

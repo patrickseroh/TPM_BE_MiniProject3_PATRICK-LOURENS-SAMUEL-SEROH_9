@@ -1,4 +1,14 @@
 import { prisma } from "../lib/prisma.js"
+import {
+    checkSpaceOwner,
+    checkLeaderboardOwner,
+    deny,
+} from "../lib/ownership.js";
+
+function validTitle(value) {
+    const title = typeof value === "string" ? value.trim() : "";
+    return title && title.length <= 100 ? title : null;
+}
 
 export async function createLeaderboard(req, res){
     try {
@@ -6,20 +16,14 @@ export async function createLeaderboard(req, res){
         if(!Number.isInteger(spaceId))
             return res.status(400).json({message: "Space id must be a number."});
 
-        const title = req.body?.title?.trim();
+        const title = validTitle(req.body?.title);
         if(!title || title.length > 100)
             return res.status(400).json({message: "Title must be given and less than 100 character."});
 
-        const space = await prisma.space.findUnique({
-            where: {id: spaceId}
-        });
-        if(!space)
-            return res.status(404).json({message: "Space not Found."});
+        const check = await checkSpaceOwner(spaceId, req.user.id);
+        if (check.error) return deny(res, check.error);
 
-        const leaderboard = await prisma.leaderboard.create({
-            data: {title, spaceId},
-        });
-
+        const leaderboard = await prisma.leaderboard.create({data: { title, spaceId }});
         res.status(201).json(leaderboard);
     } catch (error) {
         console.error(error);
@@ -33,15 +37,10 @@ export async function getLeaderboardsBySpace(req, res) {
         if(!Number.isInteger(spaceId))
             return res.status(400).json({message: "Space id must be a number."});
 
-        const space = await prisma.space.findUnique({where: {id: spaceId}});
-        if(!space)
-            return res.status(404).json({message: "Space not found."});
+        const check = await checkSpaceOwner(spaceId, req.user.id);
+        if (check.error) return deny(res, check.error);
 
-        const leaderboards = await prisma.leaderboard.findMany({
-            where: {spaceId},
-            orderBy: {id: "asc"},
-        });
-
+        const leaderboards = await prisma.leaderboard.findMany({where: { spaceId }, orderBy: { id: "asc" }});
         res.status(200).json(leaderboards);
     } catch(error) {
         console.error(error);
@@ -52,16 +51,19 @@ export async function getLeaderboardsBySpace(req, res) {
 export async function getLeaderboardById(req, res) {
     try {
         const id = Number(req.params.id);
-        if(!Number.isInteger(id))
-            return res.status(400).json({message: "Id must be a number."});
+        if (!Number.isInteger(id)) 
+            return res.status(400).json({ message: "Id must be a number." });
+        
+        const found = await prisma.leaderboard.findUnique({
+            where: { id },
+            include: { space: true, teams: { orderBy: { points: "desc" } } },
+        });
 
-        const leaderboard = await prisma.leaderboard.findUnique({
-            where: {id},
-            include: {teams: {orderBy: {points: "desc"}}},
-        })
-        if(!leaderboard)
-            return res.status(404).json({message: "Leaderboard not found."});
-
+        if (!found) return res.status(404).json({ message: "Leaderboard not found." });
+        if (found.space.userId !== req.user.id)
+            return res.status(403).json({ message: "You do not own this leaderboard." });
+        
+        const { space, ...leaderboard } = found; 
         res.status(200).json(leaderboard);
     } catch(error) {
         console.error(error);
@@ -75,9 +77,12 @@ export async function updateLeaderboard(req, res) {
         if(!Number.isInteger(id))
             return res.status(400).json({message: "Id must be a number."});
 
-        const title = req.body?.title?.trim();
-        if(!title || title.length > 100)
+        const title = validTitle(req.body?.title);
+        if(!title)
             return res.status(400).json({message: "Title must be given and less than 100 character."});
+
+        const check = await checkLeaderboardOwner(id, req.user.id);
+        if (check.error) return deny(res, check.error);
 
         const leaderboard = await prisma.leaderboard.update({
             where: {id},
@@ -98,6 +103,9 @@ export async function deleteLeaderboard(req, res){
         const id = Number(req.params.id);
         if(!Number.isInteger(id))
             return res.status(400).json({message: "Id must be a number."});
+
+        const check = await checkLeaderboardOwner(id, req.user.id);
+        if (check.error) return deny(res, check.error);
         
         await prisma.leaderboard.delete({where: {id}});
         res.status(200).json({message: "Leaderboard deleted."});

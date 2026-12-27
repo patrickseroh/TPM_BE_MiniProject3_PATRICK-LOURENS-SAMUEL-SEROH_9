@@ -1,3 +1,4 @@
+import { authenticate } from "../middleware/authMiddleware.js";
 import { Router } from "express";
 import {
   getSpaces,
@@ -12,6 +13,7 @@ import {
 } from "../controllers/leaderboardController.js";
 
 const router = Router();
+router.use(authenticate);
 
 router.get("/", getSpaces);
 router.post("/", createSpace);

@@ -16,6 +16,8 @@ datasource db {
 model Space {
   id           Int           @id @default(autoincrement())
   name         String        @db.VarChar(100)
+  userId       Int
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   leaderboards Leaderboard[]
 }
 
@@ -31,6 +33,15 @@ model Team {
   id            Int         @id @default(autoincrement())
   name          String      @db.VarChar(100)
   points        Int         @default(0)
+  image         String?     @db.VarChar(255)
   leaderboardId Int
   leaderboard   Leaderboard @relation(fields: [leaderboardId], references: [id], onDelete: Cascade)
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique @db.VarChar(255)
+  password  String   @db.VarChar(255)
+  createdAt DateTime @default(now())
+  spaces    Space[]
 }

@@ -96,14 +96,6 @@ function renderSpaces(spaces) {
     }
 }
 
-export async function loadSpaces() {
-    try {
-        renderSpaces(await getSpaces());
-    } catch (e) {
-        showMessage(e.message);
-    }
-}
-
 toggle.addEventListener("click", () => {
     menu.classList.toggle("dd-hidden");
 });
@@ -125,4 +117,12 @@ addSpaceBtn.addEventListener("click", async () => {
     }
 });
 
-loadSpaces();
+
+export async function loadSpaces() {
+  try {
+    renderSpaces(await getSpaces());
+    showMessage("");
+  } catch (e) {
+    showMessage(e.message);
+  }
+}
